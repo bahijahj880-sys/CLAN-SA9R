@@ -7,6 +7,9 @@ import clan_pb2
 
 app = Flask(__name__)
 
+# التغيير المطلوب لـ Vercel
+app = app 
+
 KEY = bytes([89, 103, 38, 116, 99, 37, 68, 69, 117, 104, 54, 37, 90, 99, 94, 56])
 IV = bytes([54, 111, 121, 90, 68, 114, 50, 50, 69, 51, 121, 99, 104, 106, 77, 37])
 
@@ -94,14 +97,7 @@ def clan_members():
         with httpx.Client(timeout=15) as client:
             resp = client.post(url, headers=headers, content=encrypted)
             if resp.status_code != 200:
-                error_msg = f"HTTP {resp.status_code}"
-                try:
-                    text = resp.content.decode('utf-8').strip()
-                    if text:
-                        error_msg = text
-                except:
-                    pass
-                return jsonify({"success": False, "message": error_msg}), resp.status_code
+                return jsonify({"success": False, "message": f"HTTP {resp.status_code}"}), resp.status_code
 
             content = maybe_decompress(resp.content)
             response_proto = clan_pb2.GetClanMembersResponse()
@@ -145,5 +141,7 @@ def clan_members():
 def health():
     return jsonify({"status": "ok"})
 
+# لا تستخدم app.run() هنا لضمان عمله على Vercel
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run()
+    
